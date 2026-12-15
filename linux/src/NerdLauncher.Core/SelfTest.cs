@@ -15,7 +15,7 @@ namespace NerdLauncher.Core;
 /// </summary>
 public static class SelfTest
 {
-    public static readonly (string Name, Action Run)[] All =
+    static readonly (string Name, Action Run)[] CoreTests =
     {
         ("Caminhos seguros", SecurePaths),
         ("Links simbólicos recusados", SymlinkRejected),
@@ -32,6 +32,9 @@ public static class SelfTest
         ("Instância única (flock)", SingleInstance),
         ("Comando de lançamento", LaunchCommand),
     };
+
+    /// <summary>Autotestes do núcleo + os da importação de outros launchers (Import/ImportSelfTest.cs).</summary>
+    public static readonly (string Name, Action Run)[] All = CoreTests.Concat(Import.ImportSelfTest.All).ToArray();
 
     public static int Run(Action<string> log)
     {
