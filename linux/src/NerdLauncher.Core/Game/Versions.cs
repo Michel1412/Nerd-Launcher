@@ -55,8 +55,9 @@ public static partial class Versions
            (loader != "forge" || Regex.IsMatch(version ?? "", @"\A47\.\d+\.\d+\z")) &&
            (loader != "neoforge" || Regex.IsMatch(version ?? "", @"\A21\.1\.\d+(?:-beta)?\z"));
 
-    /// <summary>Loaders que a edição Linux já sabe instalar: Vanilla, Fabric e Quilt.</summary>
-    public static bool LinuxSupportsLoader(string? loader) => string.IsNullOrEmpty(loader) || loader is "fabric" or "quilt";
+    /// <summary>Loaders que a edição Linux sabe instalar: Vanilla, Fabric, Quilt, Forge (1.20.1) e NeoForge (1.21.1).
+    /// As versões aceitas de Forge/NeoForge são as mesmas do Windows (CompatibleLoader), ver ADR-025.</summary>
+    public static bool LinuxSupportsLoader(string? loader) => string.IsNullOrEmpty(loader) || loader is "fabric" or "quilt" || ForgeFamily(loader);
 
     internal static Version Rank(string text)
         => Version.TryParse(text.Split('-', '+')[0], out var v) ? v : new Version(0, 0);

@@ -173,7 +173,7 @@ public sealed class ImportWindow : Window
         var text = new StackPanel { Spacing = 2, Children = { Ui.Text(item.Name, 14, null, FontWeight.SemiBold), Ui.Text(details, 12, Ui.Muted), Ui.Text(item.SourcePath, 11, Ui.Muted) } };
         if (item.UnsupportedReason != null) text.Children.Add(Ui.Text("Não pode ser importada: " + item.UnsupportedReason, 12, Danger));
         else if (item.Warning != null) text.Children.Add(Ui.Text("Aviso: " + item.Warning, 12, Warn));
-        // Incompatíveis: desmarcadas e travadas. Forge/NeoForge: desmarcadas, mas podem ser marcadas (importa com aviso).
+        // Incompatíveis: desmarcadas e travadas. Forge 1.20.1 e NeoForge 1.21.1 rodam no Linux e vêm marcadas.
         var box = new CheckBox { Content = text, IsEnabled = item.Supported, IsChecked = item.RunsOnLinux };
         box.IsCheckedChanged += (_, _) => UpdateImportButton();
         rows.Add((box, item));

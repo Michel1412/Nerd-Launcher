@@ -25,7 +25,7 @@ public sealed class ExternalInstance
     public string MetadataSource { get; init; } = "";
     /// <summary>Preenchido quando a instância não pode ser importada.</summary>
     public string? UnsupportedReason { get; init; }
-    /// <summary>Importa, mas há um aviso (ex.: Forge/NeoForge ainda não roda na edição Linux).</summary>
+    /// <summary>Importa, mas há um aviso (ex.: exportação sem os arquivos dos mods).</summary>
     public string? Warning { get; init; }
 
     public bool Supported => UnsupportedReason == null;
@@ -500,7 +500,7 @@ public static partial class LauncherImport
         var unsupported = CompatibilityMessage(game, loader, loaderVersion);
         string? warning = null;
         if (unsupported == null && !Versions.LinuxSupportsLoader(loader))
-            warning = Versions.LoaderName(loader) + " ainda não roda na edição Linux: a instância é importada (mods, configs e mundos ficam prontos), mas o botão Jogar fica desativado até o suporte chegar.";
+            warning = Versions.LoaderName(loader) + " não roda na edição Linux: a instância é importada (mods, configs e mundos ficam prontos), mas o botão Jogar fica desativado.";
         return new ExternalInstance
         {
             SourcePath = folder, ContentPath = content, Name = SanitizeName(name), GameVersion = game, Loader = loader, LoaderVersion = loaderVersion,

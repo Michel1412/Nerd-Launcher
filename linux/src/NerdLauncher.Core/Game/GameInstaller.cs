@@ -22,7 +22,7 @@ public sealed class LaunchRequest
 
 /// <summary>
 /// Porte do Vanilla.Prepare do Windows para Linux: manifesto oficial, cliente, bibliotecas com regras
-/// "os: linux", natives .so, assets, runtime Java Mojang linux, loaders Fabric/Quilt e montagem do
+/// "os: linux", natives .so, assets, runtime Java Mojang linux, loaders Fabric/Quilt/Forge/NeoForge e montagem do
 /// comando com classpath separado por ':' (Path.PathSeparator).
 /// </summary>
 public sealed partial class GameInstaller
@@ -191,7 +191,7 @@ public sealed partial class GameInstaller
         if (!Versions.Supports(r.GameVersion) || !Versions.CompatibleLoader(r.Loader, r.GameVersion, r.LoaderVersion))
             throw new ArgumentException("Versão ou loader incompatível.");
         if (!Versions.LinuxSupportsLoader(r.Loader))
-            throw new NotSupportedException(Versions.LoaderName(r.Loader) + " ainda não está disponível na edição Linux. Use Vanilla, Fabric ou Quilt.");
+            throw new NotSupportedException(Versions.LoaderName(r.Loader) + " não está disponível na edição Linux.");
         if (!Environment.Is64BitOperatingSystem || System.Runtime.InteropServices.RuntimeInformation.OSArchitecture != System.Runtime.InteropServices.Architecture.X64)
             throw new PlatformNotSupportedException("Esta versão requer Linux x86-64.");
         if (r.InstanceId != null && !Regex.IsMatch(r.InstanceId, @"\A[a-f0-9]{32}\z")) throw new ArgumentException("Identificador de instância inválido.");
@@ -225,7 +225,10 @@ public sealed partial class GameInstaller
         LoaderProfile? modded = null;
         if (!string.IsNullOrEmpty(r.Loader))
         {
-            modded = await new LoaderProfiles(Root, cache).Prepare(gameVersion, r.Loader, r.LoaderVersion!, report, token);
+            modded = Versions.ForgeFamily(r.Loader)
+                ? await ForgeLoaders.Prepare(Root, cache, gameVersion, r.Loader, r.LoaderVersion!, java, client,
+                    SafeFs.SafePath(Root, "versions/" + gameVersion + "/" + gameVersion + ".json"), report, token)
+                : await new LoaderProfiles(Root, cache).Prepare(gameVersion, r.Loader, r.LoaderVersion!, report, token);
             classpath = LoaderProfiles.MergeLibraries(classpath, modded.Libraries);
             Directory.CreateDirectory(Path.Combine(game, "mods"));
         }

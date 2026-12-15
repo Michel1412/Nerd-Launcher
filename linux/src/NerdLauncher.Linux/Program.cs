@@ -50,7 +50,7 @@ static class Cli
               nerd-launcher                      abre a interface
               nerd-launcher --self-test          roda os autotestes offline (inclui os da importação)
               nerd-launcher --paths              mostra as pastas de dados/configuração
-              nerd-launcher --prepare <versão> [--loader fabric|quilt] [--loader-version X] [--nick Nome] [--memory 4096] [--launch]
+              nerd-launcher --prepare <versão> [--loader fabric|quilt|forge|neoforge] [--loader-version X] [--nick Nome] [--memory 4096] [--launch]
               nerd-launcher --prepare --instance <id> [--nick Nome] [--launch]
                                                  baixa/verifica tudo e mostra o comando de lançamento (token mascarado);
                                                  com --instance usa versão/loader/memória da instância do profiles.json;
@@ -60,7 +60,7 @@ static class Cli
               nerd-launcher --import <pasta> [--dry-run] [--only "Nome"] [--include-forge] [--memory 4096]
                                                  <pasta>: a instância, a raiz do launcher ou a pasta Instances/profiles
                                                  --dry-run só lista o que seria copiado
-                                                 --include-forge importa também Forge/NeoForge (ainda não rodam no Linux)
+                                                 --include-forge mantido por compatibilidade (Forge 1.20.1/NeoForge 1.21.1 já vêm marcados)
               nerd-launcher --import-worlds <origem> --instance <id>
                                                  copia só os mundos (pasta saves, um mundo ou uma instância)
               nerd-launcher --import-shortcuts   lista as pastas padrão encontradas (ex.: ~/.local/share/ModrinthApp)
@@ -142,7 +142,7 @@ static class Cli
             var loader = Opt(a, "--loader") ?? (explicitVersion ? null : saved?.Loader);
             var loaderVersion = Opt(a, "--loader-version") ?? (explicitVersion ? null : saved?.LoaderVersion);
             if (saved != null) Console.WriteLine("[instância] " + saved.Name + " · " + version + " · " + Versions.LoaderName(loader) + " " + loaderVersion);
-            if (!Versions.LinuxSupportsLoader(loader)) throw new IOException(Versions.LoaderName(loader) + " ainda não roda na edição Linux.");
+            if (!Versions.LinuxSupportsLoader(loader)) throw new IOException(Versions.LoaderName(loader) + " não roda na edição Linux.");
             if (loader != null && loaderVersion == null) loaderVersion = (await LoaderProfiles.Versions(loader, version))[0];
             var plan = await core.Installer.Prepare(new LaunchRequest
             {

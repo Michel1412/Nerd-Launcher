@@ -11,7 +11,8 @@ public sealed class LoaderProfile
     public List<string> Libraries = new(), Jvm = new(), Game = new();
 }
 
-/// <summary>Porte do LoaderProfiles.cs (Fabric e Quilt), com as mesmas validações de perfil e repositórios.</summary>
+/// <summary>Porte do LoaderProfiles.cs (Fabric e Quilt), com as mesmas validações de perfil e repositórios.
+/// Forge/NeoForge ficam em ForgeLoaders.cs (instalador oficial).</summary>
 public sealed class LoaderProfiles
 {
     readonly string root; readonly TrustedCache cache;
@@ -26,6 +27,7 @@ public sealed class LoaderProfiles
 
     public static async Task<string[]> Versions(string loader, string game, CancellationToken token = default)
     {
+        if (Game.Versions.ForgeFamily(loader)) return await ForgeLoaders.AvailableVersions(loader, game, token);
         if (!Game.Versions.Supports(game)) throw new IOException("Versão do Minecraft inválida.");
         var meta = Meta(loader);
         var rows = Json.ParseArray(await SafeHttp.Fetch(meta + "/versions/loader/" + game, new[] { new Uri(meta).Host }, 16 * 1024 * 1024, token));

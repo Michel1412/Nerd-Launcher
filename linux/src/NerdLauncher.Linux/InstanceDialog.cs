@@ -8,12 +8,12 @@ using NerdLauncher.Core.Profiles;
 
 namespace NerdLauncher.Linux;
 
-/// <summary>Criar/editar instância: nome, versão do Minecraft, loader (Vanilla/Fabric/Quilt) e memória.</summary>
+/// <summary>Criar/editar instância: nome, versão do Minecraft, loader (Vanilla/Fabric/Quilt/Forge/NeoForge) e memória.</summary>
 public sealed class InstanceDialog : Window
 {
     readonly TextBox name = new() { MaxLength = 48, PlaceholderText = "Nome da instância" };
     readonly ComboBox version = new() { HorizontalAlignment = HorizontalAlignment.Stretch, MaxDropDownHeight = 320 };
-    readonly ComboBox loader = new() { HorizontalAlignment = HorizontalAlignment.Stretch, ItemsSource = new[] { "Vanilla", "Fabric", "Quilt" } };
+    readonly ComboBox loader = new() { HorizontalAlignment = HorizontalAlignment.Stretch, ItemsSource = new[] { "Vanilla", "Fabric", "Quilt", "Forge", "NeoForge" } };
     readonly ComboBox loaderVersion = new() { HorizontalAlignment = HorizontalAlignment.Stretch, MaxDropDownHeight = 320, IsEnabled = false };
     readonly NumericUpDown memory = new() { Minimum = 1024, Maximum = 16384, Increment = 256, FormatString = "0", Value = 4096 };
     readonly TextBlock message = Ui.Text("", 12, Brush.Parse("#f85149"));
@@ -32,7 +32,7 @@ public sealed class InstanceDialog : Window
         version.ItemsSource = releases;
         name.Text = source?.Name ?? "Minha instância";
         version.SelectedItem = source?.GameVersion ?? ProductInfo.DefaultGameVersion;
-        loader.SelectedIndex = source?.Loader switch { "fabric" => 1, "quilt" => 2, _ => 0 };
+        loader.SelectedIndex = source?.Loader switch { "fabric" => 1, "quilt" => 2, "forge" => 3, "neoforge" => 4, _ => 0 };
         memory.Value = source?.Memory ?? 4096;
         if (source != null && !Versions.LinuxSupportsLoader(source.Loader)) message.Text = Versions.LoaderName(source.Loader) + " ainda não é suportado no Linux.";
         if (!string.IsNullOrEmpty(source?.Loader)) loader.IsEnabled = false; // trocar loader exige nova instância (preserva mundos), igual ao Windows
@@ -61,7 +61,7 @@ public sealed class InstanceDialog : Window
         Opened += async (_, _) => await LoadLoaderVersions();
     }
 
-    string? Kind => loader.SelectedIndex switch { 1 => "fabric", 2 => "quilt", _ => null };
+    string? Kind => loader.SelectedIndex switch { 1 => "fabric", 2 => "quilt", 3 => "forge", 4 => "neoforge", _ => null };
 
     async Task LoadLoaderVersions()
     {
@@ -76,7 +76,7 @@ public sealed class InstanceDialog : Window
             loaderVersion.ItemsSource = list;
             loaderVersion.SelectedItem = source?.Loader == Kind && list.Contains(source.LoaderVersion) ? source.LoaderVersion : list.FirstOrDefault();
             loaderVersion.IsEnabled = list.Length > 0;
-            message.Text = list.Length == 0 ? Versions.LoaderName(Kind) + " não tem versão para o Minecraft " + game + "." : "";
+            message.Text = list.Length == 0 ? Versions.LoaderName(Kind) + " não tem versão para o Minecraft " + game + (Versions.ForgeFamily(Kind) ? " (Forge: só 1.20.1; NeoForge: só 1.21.1, igual ao Windows)." : ".") : "";
         }
         catch (Exception ex) { if (current == revision) message.Text = "Não foi possível listar as versões: " + ex.Message; }
     }

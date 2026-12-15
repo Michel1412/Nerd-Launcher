@@ -188,9 +188,9 @@ public sealed class MainWindow : Window
     {
         if (instances.SelectedItem is not Instance i) { selected.Text = "Nenhuma instância selecionada"; selectedInfo.Text = "Crie uma instância em \"Nova\"."; play.IsEnabled = false; return; }
         selected.Text = i.Name;
-        var supported = Versions.LinuxSupportsLoader(i.Loader);
+        var supported = Versions.LinuxSupportsLoader(i.Loader) && (i.Loader == null || Versions.CompatibleLoader(i.Loader, i.GameVersion, i.LoaderVersion));
         selectedInfo.Text = "Minecraft " + i.GameVersion + " · " + Versions.LoaderName(i.Loader) + (i.LoaderVersion != null ? " " + i.LoaderVersion : "") + " · " + i.Memory + " MiB" +
-            (supported ? "" : "\n" + Versions.LoaderName(i.Loader) + " ainda não roda na edição Linux (instância vinda do Windows).");
+            (supported ? "" : "\n" + Versions.LoaderName(i.Loader) + " " + i.LoaderVersion + " não é compatível com o Minecraft " + i.GameVersion + " neste launcher.");
         play.IsEnabled = supported && running == null;
     }
 
