@@ -16,7 +16,8 @@ O código fica em `linux/` e **não altera** o build do Windows (`build.ps1` com
   natives Linux (`.so`), assets e configuração de log.
 - Java oficial da Mojang para Linux baixado e verificado automaticamente (8, 17, 21 ou 25, conforme a versão do jogo);
   ou um Java do sistema (botão **Detectar Java do sistema**).
-- Loaders **Fabric** e **Quilt**.
+- Loaders **Fabric**, **Quilt**, **Forge 1.20.1** (47.x) e **NeoForge 1.21.1** (21.1.x) — as mesmas versões de Forge/NeoForge do Windows.
+  O Forge/NeoForge é instalado pelo instalador oficial (verificado por SHA-1) numa pasta própria, sem abrir janela (ver ADR-025 a 030).
 - Conta **offline** e conta **Microsoft** (o navegador padrão abre o login; o retorno volta para `http://localhost`).
 - Sessão Microsoft cifrada (AES-256-GCM, arquivos 0600), instância única (`flock`), cache de metadados selado.
 - Mudar a versão de uma instância **move a pasta junto** (os mundos não ficam presos na versão antiga) e remover uma instância
@@ -25,12 +26,12 @@ O código fica em `linux/` e **não altera** o build do Windows (`build.ps1` com
   **copia** mods, configs, defaultconfigs, kubejs, scripts, datapacks, mundos, resourcepacks, shaderpacks, `options.txt` e `servers.dat`
   para uma instância nova e isolada — a origem nunca é alterada. Também tem **Importar só mundos…** para uma instância existente.
   Detalhes em [Importar de outro launcher](#importar-de-outro-launcher).
-- Modo texto para diagnóstico: `--self-test`, `--paths`, `--prepare <versão> [--loader fabric] [--launch]`, `--prepare --instance <id>`,
+- Modo texto para diagnóstico: `--self-test`, `--paths`, `--prepare <versão> [--loader fabric|quilt|forge|neoforge] [--launch]`, `--prepare --instance <id>`,
   `--import <pasta>`, `--import-worlds`, `--import-self-test`.
 
 ## O que ainda não funciona (fica para os próximos PRs)
 
-- **Forge e NeoForge** (as instâncias aparecem, mas o Jogar avisa que ainda não rodam no Linux).
+- Forge em outras versões além da 1.20.1 e NeoForge além da 1.21.1 (mesma regra do Windows; ver ADR-025).
 - Catálogo **CurseForge/Modrinth**, modpacks, gerenciador de mods, backup/restauração de packs, skins, servidores em destaque,
   portal de notícias e várias contas — tudo isso existe só na edição Windows por enquanto.
 - Atualização automática assinada (ver ADR-013), AppImage/Flatpak, ARM64 e Alpine (musl).
@@ -52,11 +53,11 @@ Rode **um comando por vez**, no Terminal, a partir da pasta onde você quer baix
 2. Baixe o código:
 
    ```bash
-   git clone https://github.com/cristhyandp21/Nerd-Launcher.git
+   git clone -b feature/versao-linux https://github.com/Michel1412/Nerd-Launcher.git
    ```
 
-   Enquanto os PRs da edição Linux não forem aceitos, use a branch do fork (a de importação já inclui a edição Linux):
-   `git clone -b feature/importar-instancias-linux https://github.com/Michel1412/Nerd-Launcher.git`
+   É a branch do PR #2 (edição Linux + importação + Forge/NeoForge). Depois que o PR for aceito, use
+   `git clone https://github.com/cristhyandp21/Nerd-Launcher.git`.
 
 3. Entre na pasta:
 
@@ -70,7 +71,7 @@ Rode **um comando por vez**, no Terminal, a partir da pasta onde você quer baix
    sudo bash linux/docker/build.sh
    ```
 
-   O pacote fica em `linux/artifacts/nerd-launcher-0.33.5-linux.2-linux-x64.tar.gz`.
+   O pacote fica em `linux/artifacts/nerd-launcher-0.33.5-linux.3-linux-x64.tar.gz`.
 
 ### Opção B — compilar com o SDK .NET 10
 
@@ -94,25 +95,25 @@ Rode **um comando por vez**, no Terminal, a partir da pasta onde você quer baix
 1. Extraia o pacote:
 
    ```bash
-   tar -xzf linux/artifacts/nerd-launcher-0.33.5-linux.2-linux-x64.tar.gz -C ~
+   tar -xzf linux/artifacts/nerd-launcher-0.33.5-linux.3-linux-x64.tar.gz -C ~
    ```
 
 2. (Opcional) Confira o núcleo — não precisa de internet:
 
    ```bash
-   ~/nerd-launcher-0.33.5-linux.2-linux-x64/nerd-launcher --self-test
+   ~/nerd-launcher-0.33.5-linux.3-linux-x64/nerd-launcher --self-test
    ```
 
 3. Abra o launcher:
 
    ```bash
-   ~/nerd-launcher-0.33.5-linux.2-linux-x64/nerd-launcher
+   ~/nerd-launcher-0.33.5-linux.3-linux-x64/nerd-launcher
    ```
 
 4. (Opcional) Instale no menu de aplicativos e no comando `nerd-launcher` (só para o seu usuário, sem sudo):
 
    ```bash
-   ~/nerd-launcher-0.33.5-linux.2-linux-x64/install.sh
+   ~/nerd-launcher-0.33.5-linux.3-linux-x64/install.sh
    ```
 
 Para remover: `~/.local/opt/nerd-launcher/uninstall.sh` (seus mundos e instâncias continuam em `~/.local/share/RN Team/Nerd Launcher`).
@@ -122,11 +123,13 @@ Para remover: `~/.local/opt/nerd-launcher/uninstall.sh` (seus mundos e instânci
 1. **Nova** → nome "Vanilla", versão 1.21.1, loader Vanilla → **Salvar** → **JOGAR** (modo Offline com seu apelido).
    Na primeira vez ele baixa ~700 MB (jogo, assets e Java 21).
 2. **Nova** → "Fabric", 1.21.1, Fabric (versão mais recente) → **JOGAR**. Coloque um mod Fabric em **Abrir pasta → mods**.
-3. Conta **Microsoft** → **Entrar com Microsoft** → faça o login no navegador → volte e jogue num servidor online.
-4. **Editar** uma instância e troque a versão: a pasta (mundos) deve ir junto.
-5. **Importar de outro launcher** → clique no atalho **Modrinth App** (se você usa o Modrinth App no Ubuntu) ou em **Escolher pasta…**
+3. **Nova** → "Forge", **1.20.1**, Forge (versão mais recente) → **JOGAR**. Na 1ª vez o launcher baixa o instalador oficial e roda
+   os processadores (uns 30 s a 2 min, o Registro mostra o tempo). Repita com **NeoForge** na **1.21.1**.
+4. Conta **Microsoft** → **Entrar com Microsoft** → faça o login no navegador → volte e jogue num servidor online.
+5. **Editar** uma instância e troque a versão: a pasta (mundos) deve ir junto.
+6. **Importar de outro launcher** → clique no atalho **Modrinth App** (se você usa o Modrinth App no Ubuntu) ou em **Escolher pasta…**
    e aponte para a pasta `Instances` do CurseForge (ex.: o disco do Windows montado em `/media/<você>/<disco>/CurseForge/Instances`)
-   → marque as instâncias → **Importar**. Depois **JOGAR** numa instância Fabric/Quilt importada.
+   → marque as instâncias → **Importar**. Depois **JOGAR** numa instância importada (Fabric, Quilt, Forge 1.20.1 ou NeoForge 1.21.1).
 
 Se der erro, o quadro **Registro** mostra a mensagem. O comando de lançamento completo também aparece lá (com o token escondido).
 
@@ -148,8 +151,8 @@ CurseForge na pasta pessoal, no Wine ou em discos montados em `/media`, `/run/me
   `shaderpacks`, `options.txt`, `servers.dat` e pastas de mods (mapas do JourneyMap/Xaero etc.).
 - **Fica de fora:** `logs`, `crash-reports`, `natives`, `downloads`, caches, `.mixin.out`, `session.lock` e os metadados do outro launcher.
 - **Nunca muda a origem:** os arquivos são só lidos (provado por SHA-256 nos testes).
-- **Incompatíveis** aparecem desmarcados e travados com o motivo (ex.: Forge fora da 1.20.1). **Forge 1.20.1 / NeoForge 1.21.1** podem
-  ser importados (desmarcados por padrão), mas ainda não rodam no Linux.
+- **Incompatíveis** aparecem desmarcados e travados com o motivo (ex.: Forge fora da 1.20.1). **Forge 1.20.1 / NeoForge 1.21.1** vêm
+  marcados e rodam no Linux.
 - Nomes repetidos viram "Nome (2)"; pastas `Mods`/`Config` vindas do Windows viram `mods`/`config`; links simbólicos para fora da
   pasta escolhida são ignorados e listados no Registro.
 
@@ -183,7 +186,7 @@ linux/
     Platform/                pastas XDG, LocalProtector (substitui DPAPI), lock de instância única
     IO/                      SafePath portátil, JSON defensivo
     Net/                     HttpClient com lista de hosts, cache selado
-    Game/                    versões, instalador Vanilla, Java Mojang Linux, Fabric/Quilt, plano de lançamento
+    Game/                    versões, instalador Vanilla, Java Mojang Linux, Fabric/Quilt, Forge/NeoForge (ForgeLoaders), plano de lançamento
     Auth/                    login Microsoft (PKCE + localhost) e sessão cifrada
     Profiles/                profiles.json (mesmo formato do Windows)
     Import/                  importação de CurseForge/Modrinth (LauncherImport), leitor SQLite gerenciado (SqliteReader),
@@ -200,7 +203,7 @@ Comandos úteis (com SDK .NET 10):
 
 ```bash
 dotnet test linux/tests/NerdLauncher.Core.Tests                         # autotestes
-NERD_NETWORK_TESTS=1 dotnet test linux/tests/NerdLauncher.Core.Tests    # + download real do 1.21.1/Fabric/Java
+NERD_NETWORK_TESTS=1 dotnet test linux/tests/NerdLauncher.Core.Tests    # + download real do 1.21.1/Fabric/Java e instalação real do Forge 1.20.1/NeoForge 1.21.1
 dotnet run --project linux/src/NerdLauncher.Linux                       # abre a interface
 ```
 
@@ -208,10 +211,12 @@ Testes em containers (precisa de Docker; nada roda fora deles):
 
 ```bash
 bash linux/docker/build.sh
-bash linux/docker/smoke-test.sh ubuntu:24.04 linux/artifacts/nerd-launcher-0.33.5-linux.2-linux-x64.tar.gz /tmp/nerd-smoke
-bash linux/docker/game-launch-test.sh linux/artifacts/nerd-launcher-0.33.5-linux.2-linux-x64.tar.gz /tmp/nerd-game 1.21.1 fabric
-bash linux/docker/import-test.sh fedora:41 linux/artifacts/nerd-launcher-0.33.5-linux.2-linux-x64.tar.gz /tmp/nerd-import
-bash linux/docker/import-prepare-test.sh linux/artifacts/nerd-launcher-0.33.5-linux.2-linux-x64.tar.gz /tmp/nerd-import
+bash linux/docker/smoke-test.sh ubuntu:24.04 linux/artifacts/nerd-launcher-0.33.5-linux.3-linux-x64.tar.gz /tmp/nerd-smoke
+bash linux/docker/game-launch-test.sh linux/artifacts/nerd-launcher-0.33.5-linux.3-linux-x64.tar.gz /tmp/nerd-game 1.21.1 fabric
+bash linux/docker/game-launch-test.sh linux/artifacts/nerd-launcher-0.33.5-linux.3-linux-x64.tar.gz /tmp/nerd-game 1.20.1 forge
+bash linux/docker/game-launch-test.sh linux/artifacts/nerd-launcher-0.33.5-linux.3-linux-x64.tar.gz /tmp/nerd-game 1.21.1 neoforge
+bash linux/docker/import-test.sh fedora:41 linux/artifacts/nerd-launcher-0.33.5-linux.3-linux-x64.tar.gz /tmp/nerd-import
+bash linux/docker/import-prepare-test.sh linux/artifacts/nerd-launcher-0.33.5-linux.3-linux-x64.tar.gz /tmp/nerd-import
 ```
 
 Variável `NERD_LAUNCHER_HOME=/alguma/pasta` isola dados e configuração (útil para testar sem mexer nas suas instâncias).

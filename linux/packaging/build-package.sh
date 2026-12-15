@@ -3,7 +3,7 @@
 # (ver docker/build.sh) ou em qualquer máquina com o SDK .NET 10 instalado.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="0.33.5-linux.2"
+VERSION="0.33.5-linux.3"
 NAME="nerd-launcher-$VERSION-linux-x64"
 OUT="${OUT:-$PWD/artifacts}"
 rm -rf "$OUT/$NAME" "$OUT/$NAME.tar.gz"
