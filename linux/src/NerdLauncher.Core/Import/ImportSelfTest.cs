@@ -12,7 +12,7 @@ public static class ImportSelfTest
     {
         ("Importação: detecção CurseForge (instância, raiz, Instances)", DetectCurseForge),
         ("Importação: detecção Modrinth (app.db 2026, app.db 2024, profile.json)", DetectModrinth),
-        ("Importação: motivos de incompatibilidade e aviso Forge/NeoForge", Compatibility),
+        ("Importação: motivos de incompatibilidade e Forge/NeoForge marcados", Compatibility),
         ("Importação: cópia completa e itens ignorados", CopyAndIgnore),
         ("Importação: origem intacta (SHA-256 antes/depois)", SourceUntouched),
         ("Importação: nomes duplicados", DuplicateNames),
@@ -101,9 +101,9 @@ public static class ImportSelfTest
         var old = Find(list, "Pack Antigo 1.19.2", "curseforge");
         Check(!old.Supported && old.UnsupportedReason!.Contains("1.20.1"), "Forge 1.19.2 deveria ser recusado com motivo.");
         var forge = Find(list, "Modpack Forge 1.20.1", "curseforge");
-        Check(forge.Supported && !forge.RunsOnLinux && forge.Warning != null && forge.Warning.Contains("Linux"), "Forge 1.20.1 deveria importar com aviso.");
+        Check(forge.Supported && forge.RunsOnLinux && forge.Warning == null, "Forge 1.20.1 deveria importar marcado, sem aviso.");
         var neo = Find(LauncherImport.Discover(e.P.ModrinthRoot), "NeoForge Pack", "modrinth");
-        Check(neo.Supported && !neo.RunsOnLinux && neo.Warning != null, "NeoForge 1.21.1 deveria importar com aviso.");
+        Check(neo.Supported && neo.RunsOnLinux && neo.Warning == null, "NeoForge 1.21.1 deveria importar marcado, sem aviso.");
         bool rejected = false;
         try { LauncherImport.ImportInstance(e.Storage, old, 4096, Array.Empty<string>()); } catch (InvalidOperationException) { rejected = true; }
         Check(rejected, "Importação incompatível aceita.");
@@ -251,7 +251,7 @@ public static class ImportSelfTest
         prefs.Save(file);
         var loaded = Preferences.Load(file);
         Check(loaded.Instances.Count == prefs.Instances.Count && loaded.Instances.Count == 8, "profiles.json recusou instâncias importadas: " + loaded.Instances.Count);
-        Check(loaded.Instances.Count(i => !NerdLauncher.Core.Game.Versions.LinuxSupportsLoader(i.Loader)) == 2, "Forge/NeoForge deveriam constar (sem rodar no Linux).");
+        Check(loaded.Instances.Count(i => NerdLauncher.Core.Game.Versions.ForgeFamily(i.Loader)) == 2 && loaded.Instances.All(i => NerdLauncher.Core.Game.Versions.LinuxSupportsLoader(i.Loader)), "Forge/NeoForge deveriam constar e rodar no Linux.");
     }
 
     static void Cancellation()

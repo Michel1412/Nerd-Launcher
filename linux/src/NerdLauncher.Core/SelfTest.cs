@@ -246,11 +246,35 @@ public static class SelfTest
         Check(Versions.CompatibleLoader("forge", "1.20.1", "47.4.10") && !Versions.CompatibleLoader("forge", "1.21.1", "47.4.10"), "Regra Forge incorreta.");
         Check(!Versions.LoaderSelection("fabric", "../../x") && Versions.LoaderSelection("quilt", "0.28.1") && Versions.LoaderSelection(null, null), "Validação de loader incorreta.");
         Check(LoaderProfiles.MavenPath("net.fabricmc:intermediary:1.21.1") == "net/fabricmc/intermediary/1.21.1/intermediary-1.21.1.jar", "Caminho Maven incorreto.");
-        Check(Versions.LinuxSupportsLoader("fabric") && Versions.LinuxSupportsLoader(null) && !Versions.LinuxSupportsLoader("forge"), "Suporte a loaders no Linux incorreto.");
+        Check(Versions.LinuxSupportsLoader("fabric") && Versions.LinuxSupportsLoader(null) && Versions.LinuxSupportsLoader("forge") && Versions.LinuxSupportsLoader("neoforge") && !Versions.LinuxSupportsLoader("liteloader"), "Suporte a loaders no Linux incorreto.");
+        ForgeFamilyChecks();
         var merged = LoaderProfiles.MergeLibraries(
             new List<string> { "/r/libraries/org/ow2/asm/asm/9.3/asm-9.3.jar", "/r/libraries/com/x/y/1/y-1.jar" },
             new List<string> { "/r/libraries/org/ow2/asm/asm/9.6/asm-9.6.jar" });
         Check(merged.SequenceEqual(new[] { "/r/libraries/org/ow2/asm/asm/9.6/asm-9.6.jar", "/r/libraries/com/x/y/1/y-1.jar" }), "Mescla de bibliotecas do loader incorreta: " + string.Join(",", merged));
+    }
+
+    static void ForgeFamilyChecks()
+    {
+        var D = "$";
+        Check(ForgeLoaders.ProfileId("forge", "1.20.1", "47.4.29") == "1.20.1-forge-47.4.29" && ForgeLoaders.ProfileId("neoforge", "1.21.1", "21.1.268") == "neoforge-21.1.268", "Id de perfil Forge/NeoForge incorreto.");
+        Check(ForgeLoaders.InstallerUrl("forge", "1.20.1", "47.4.29") == "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.29/forge-1.20.1-47.4.29-installer.jar", "URL do instalador Forge incorreta.");
+        Check(ForgeLoaders.InstallerUrl("neoforge", "1.21.1", "21.1.268") == "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.268/neoforge-21.1.268-installer.jar", "URL do instalador NeoForge incorreta.");
+        Check(ForgeLoaders.ProcessorPath("de.oceanlabs.mcp:mcp_config:1.20.1-20230612.114412@zip") == "de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/mcp_config-1.20.1-20230612.114412.zip", "Caminho @zip incorreto.");
+        Check(ForgeLoaders.InstallerArguments("/i.jar", "/x").SequenceEqual(new[] { "-Djava.awt.headless=true", "-jar", "/i.jar", "--installClient", "/x" }), "Argumentos do instalador incorretos.");
+        var flags = new System.Text.Json.Nodes.JsonArray("-DlibraryDirectory=" + D + "{library_directory}", "-p", D + "{library_directory}/a/a.jar" + D + "{classpath_separator}" + D + "{library_directory}/b/b.jar",
+            "-DignoreList=client-extra," + D + "{version_name}.jar", "--add-modules", "ALL-MODULE-PATH");
+        var jvm = ForgeLoaders.ExpandJvm(flags, "/home/u/libs", "1.21.1");
+        Check(jvm[2] == "/home/u/libs/a/a.jar:/home/u/libs/b/b.jar" && jvm[3] == "-DignoreList=client-extra,1.21.1.jar" && jvm.All(x => !x.Contains(D + "{") && !x.Contains(';')), "Expansão de argumentos JVM incorreta: " + string.Join(" ", jvm));
+        Rejects(() => ForgeLoaders.ExpandJvm(new System.Text.Json.Nodes.JsonArray("-Dx=" + D + "{natives_directory}"), "/l", "v"), "Variável desconhecida aceita nos argumentos JVM.");
+        Rejects(() => ForgeLoaders.GameArguments(new System.Text.Json.Nodes.JsonArray("--x", D + "{auth_player_name}")), "Variável aceita nos argumentos de jogo.");
+        var xml = SafeFs.Utf8.GetBytes("<metadata><versioning><versions><version>1.20.1-47.4.28</version><version>1.20.1-47.4.29</version><version>1.21.1-52.0.1</version><version>1.20.1-46.0.1</version></versions></versioning></metadata>");
+        var list = ForgeLoaders.ParseVersions("forge", "1.20.1", xml);
+        Check(list.SequenceEqual(new[] { "47.4.29", "47.4.28" }), "Lista de versões Forge incorreta: " + string.Join(",", list));
+        var neo = ForgeLoaders.ParseVersions("neoforge", "1.21.1", SafeFs.Utf8.GetBytes("<metadata><versioning><versions><version>21.1.1-beta</version><version>21.1.268</version><version>21.4.1</version></versions></versioning></metadata>"));
+        Check(neo.SequenceEqual(new[] { "21.1.268", "21.1.1-beta" }), "Lista de versões NeoForge incorreta: " + string.Join(",", neo));
+        Check(ForgeLoaders.ParseVersions("forge", "1.21.1", xml).Length == 0, "Forge fora da 1.20.1 listado.");
+        Rejects(() => ForgeLoaders.ParseVersions("forge", "1.20.1", SafeFs.Utf8.GetBytes("<!DOCTYPE x [<!ENTITY e SYSTEM \"file:///etc/passwd\">]><metadata>&e;</metadata>")), "DTD aceita no maven-metadata.xml.");
     }
 
     static void ProfilesCompat()

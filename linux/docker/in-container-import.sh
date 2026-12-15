@@ -37,11 +37,13 @@ snapshot "$HOME/.local/share/ModrinthApp" > /tmp/antes-mr.txt
 echo "### Atalhos encontrados (--import-shortcuts):"
 "$NL" --import-shortcuts
 echo "### Simulação na raiz do CurseForge (--dry-run):"
-"$NL" --import /tmp/fx/CurseForge --dry-run
+"$NL" --import /tmp/fx/CurseForge --dry-run | tee /tmp/dry.txt
+grep -qE "\[ok\] +Modpack Forge 1\.20\.1" /tmp/dry.txt && echo "OK: Forge 1.20.1 vem marcado (roda no Linux)" || { echo "FALHA: Forge 1.20.1 não veio marcado"; exit 1; }
+grep -qE "\[recusa\] +Pack Antigo 1\.19\.2" /tmp/dry.txt && echo "OK: Forge 1.19.2 continua recusado com motivo" || { echo "FALHA: Forge 1.19.2"; exit 1; }
 echo "### Importando a pasta Instances do CurseForge:"
 "$NL" --import /tmp/fx/CurseForge/Instances
-echo "### Importando os perfis do Modrinth App (inclui NeoForge com aviso):"
-"$NL" --import "$HOME/.local/share/ModrinthApp/profiles" --include-forge
+echo "### Importando os perfis do Modrinth App (NeoForge 1.21.1 vem marcado):"
+"$NL" --import "$HOME/.local/share/ModrinthApp/profiles"
 echo "### Importando de novo uma instância só (nome duplicado):"
 "$NL" --import "/tmp/fx/CurseForge/Instances/All the Fabric"
 echo "### Modrinth antigo (app.db 2024 e profile.json):"
@@ -51,7 +53,7 @@ echo "### Modrinth antigo (app.db 2024 e profile.json):"
 echo "### Verificações:"
 P=/tmp/nh/data/profiles.json
 COUNT=$(grep -o '"Id": "[a-f0-9]\{32\}"' "$P" | wc -l)
-echo "instâncias no profiles.json: $COUNT"; [ "$COUNT" = 10 ]
+echo "instâncias no profiles.json: $COUNT"; [ "$COUNT" = 11 ]   # 10 até o linux.2 + o Forge 1.20.1, que agora entra sem --include-forge
 grep -q '"Name": "All the Fabric (2)"' "$P" && echo "OK: nome duplicado virou 'All the Fabric (2)'"
 grep -q '"Name": "Survival (2)"' "$P" && echo "OK: 'Survival' do Modrinth virou 'Survival (2)'"
 FAB=""
@@ -105,6 +107,6 @@ rm -rf /tmp/nh   # tela com profiles.json limpo
 shot curseforge --import-ui /tmp/fx/CurseForge/Instances
 shot modrinth --import-ui "$HOME/.local/share/ModrinthApp"
 # Tela principal depois de importar (lista com as instâncias importadas e o botão "Importar de outro launcher").
-"$NL" --import /tmp/fx/CurseForge/Instances --include-forge >/dev/null
+"$NL" --import /tmp/fx/CurseForge/Instances >/dev/null
 shot principal
 echo "### IMPORT TEST OK ($TAG)"
