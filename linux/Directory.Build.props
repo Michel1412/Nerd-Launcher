@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <InvariantGlobalization>true</InvariantGlobalization>
     <Version>0.33.5</Version>
-    <InformationalVersion>0.33.5-linux.1</InformationalVersion>
+    <InformationalVersion>0.33.5-linux.2</InformationalVersion>
     <Company>RN Team</Company>
     <Product>Nerd Launcher</Product>
     <Copyright>RN Team - MIT</Copyright>
