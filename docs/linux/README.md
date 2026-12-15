@@ -3,7 +3,7 @@
 Versão Linux do Nerd Launcher, feita em **.NET 10 LTS + Avalonia 12**, distribuída como pacote **self-contained**
 (`tar.gz`) que roda em qualquer distro x86-64 com **glibc 2.27 ou mais nova** — Ubuntu 18.04+, Debian 10+, Fedora 28+,
 Mint, Pop!_OS, openSUSE Leap 15+, RHEL/Alma/Rocky 8+. As decisões técnicas e o motivo de cada escolha estão em
-[DECISOES.md](DECISOES.md).
+[DECISOES.md](DECISOES.md) e os resultados dos testes em [TESTES.md](TESTES.md).
 
 O código fica em `linux/` e **não altera** o build do Windows (`build.ps1` compila uma lista fixa de arquivos da raiz).
 
@@ -45,11 +45,14 @@ Rode **um comando por vez**, no Terminal, a partir da pasta onde você quer baix
    sudo apt install -y docker.io git
    ```
 
-2. Baixe o código na branch da versão Linux:
+2. Baixe o código:
 
    ```bash
-   git clone -b feature/versao-linux https://github.com/cristhyandp21/Nerd-Launcher.git
+   git clone https://github.com/cristhyandp21/Nerd-Launcher.git
    ```
+
+   Enquanto o PR da edição Linux não for aceito, use a branch do fork:
+   `git clone -b feature/versao-linux https://github.com/Michel1412/Nerd-Launcher.git`
 
 3. Entre na pasta:
 
