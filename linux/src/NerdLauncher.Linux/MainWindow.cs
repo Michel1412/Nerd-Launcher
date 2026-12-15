@@ -55,6 +55,21 @@ public sealed class MainWindow : Window
         Content = Build();
         Refresh();
         Log("Nerd Launcher " + ProductInfo.Version + " · dados em " + core.Root);
+        if (Program.ImportUiPath != null) Opened += async (_, _) => await OpenImport(Program.ImportUiPath);
+    }
+
+    /// <summary>Abre "Importar de outro launcher"; cada instância copiada entra no profiles.json na hora.</summary>
+    async Task OpenImport(string? initialPath)
+    {
+        var window = new ImportWindow(core, prefs, imported =>
+        {
+            prefs.Instances.Add(imported);
+            prefs.LastPlayedInstanceId = imported.Id;
+            SaveQuiet();
+            Refresh();
+        }, Log, initialPath);
+        await window.ShowDialog(this);
+        Refresh();
     }
 
     Control Build()
@@ -72,6 +87,8 @@ public sealed class MainWindow : Window
         // Coluna de instâncias
         var add = new Button { Content = "Nova" }; var edit = new Button { Content = "Editar" };
         var remove = new Button { Content = "Remover" }; var folder = new Button { Content = "Abrir pasta" };
+        var importButton = new Button { Content = "Importar de outro launcher", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
+        importButton.Click += async (_, _) => await OpenImport(null);
         add.Click += async (_, _) => await EditInstance(null);
         edit.Click += async (_, _) => { if (instances.SelectedItem is Instance i) await EditInstance(i); };
         remove.Click += async (_, _) => await RemoveInstance();
@@ -82,6 +99,7 @@ public sealed class MainWindow : Window
             Children =
             {
                 Docked(Ui.Text("Instâncias", 16, null, FontWeight.SemiBold), Avalonia.Controls.Dock.Top),
+                Docked(importButton, Avalonia.Controls.Dock.Bottom),
                 Docked(new WrapPanel { Margin = new Thickness(0, 10, 0, 0), Children = { add, edit, remove, folder } }, Avalonia.Controls.Dock.Bottom),
                 new Border { Margin = new Thickness(0, 10, 0, 0), Child = instances }
             }
