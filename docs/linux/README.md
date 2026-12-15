@@ -21,14 +21,18 @@ O código fica em `linux/` e **não altera** o build do Windows (`build.ps1` com
 - Sessão Microsoft cifrada (AES-256-GCM, arquivos 0600), instância única (`flock`), cache de metadados selado.
 - Mudar a versão de uma instância **move a pasta junto** (os mundos não ficam presos na versão antiga) e remover uma instância
   manda a pasta para `lixeira/` em vez de deixá-la órfã.
-- Modo texto para diagnóstico: `--self-test`, `--paths`, `--prepare <versão> [--loader fabric] [--launch]`.
+- **Importar de outro launcher** (CurseForge App e Modrinth App): escolha a pasta (ou clique num atalho encontrado) e o launcher
+  **copia** mods, configs, defaultconfigs, kubejs, scripts, datapacks, mundos, resourcepacks, shaderpacks, `options.txt` e `servers.dat`
+  para uma instância nova e isolada — a origem nunca é alterada. Também tem **Importar só mundos…** para uma instância existente.
+  Detalhes em [Importar de outro launcher](#importar-de-outro-launcher).
+- Modo texto para diagnóstico: `--self-test`, `--paths`, `--prepare <versão> [--loader fabric] [--launch]`, `--prepare --instance <id>`,
+  `--import <pasta>`, `--import-worlds`, `--import-self-test`.
 
 ## O que ainda não funciona (fica para os próximos PRs)
 
 - **Forge e NeoForge** (as instâncias aparecem, mas o Jogar avisa que ainda não rodam no Linux).
 - Catálogo **CurseForge/Modrinth**, modpacks, gerenciador de mods, backup/restauração de packs, skins, servidores em destaque,
   portal de notícias e várias contas — tudo isso existe só na edição Windows por enquanto.
-- **Importação de instâncias de outros launchers** (próximo PR, em cima deste).
 - Atualização automática assinada (ver ADR-013), AppImage/Flatpak, ARM64 e Alpine (musl).
 
 ---
@@ -51,8 +55,8 @@ Rode **um comando por vez**, no Terminal, a partir da pasta onde você quer baix
    git clone https://github.com/cristhyandp21/Nerd-Launcher.git
    ```
 
-   Enquanto o PR da edição Linux não for aceito, use a branch do fork:
-   `git clone -b feature/versao-linux https://github.com/Michel1412/Nerd-Launcher.git`
+   Enquanto os PRs da edição Linux não forem aceitos, use a branch do fork (a de importação já inclui a edição Linux):
+   `git clone -b feature/importar-instancias-linux https://github.com/Michel1412/Nerd-Launcher.git`
 
 3. Entre na pasta:
 
@@ -66,7 +70,7 @@ Rode **um comando por vez**, no Terminal, a partir da pasta onde você quer baix
    sudo bash linux/docker/build.sh
    ```
 
-   O pacote fica em `linux/artifacts/nerd-launcher-0.33.5-linux.1-linux-x64.tar.gz`.
+   O pacote fica em `linux/artifacts/nerd-launcher-0.33.5-linux.2-linux-x64.tar.gz`.
 
 ### Opção B — compilar com o SDK .NET 10
 
@@ -90,25 +94,25 @@ Rode **um comando por vez**, no Terminal, a partir da pasta onde você quer baix
 1. Extraia o pacote:
 
    ```bash
-   tar -xzf linux/artifacts/nerd-launcher-0.33.5-linux.1-linux-x64.tar.gz -C ~
+   tar -xzf linux/artifacts/nerd-launcher-0.33.5-linux.2-linux-x64.tar.gz -C ~
    ```
 
 2. (Opcional) Confira o núcleo — não precisa de internet:
 
    ```bash
-   ~/nerd-launcher-0.33.5-linux.1-linux-x64/nerd-launcher --self-test
+   ~/nerd-launcher-0.33.5-linux.2-linux-x64/nerd-launcher --self-test
    ```
 
 3. Abra o launcher:
 
    ```bash
-   ~/nerd-launcher-0.33.5-linux.1-linux-x64/nerd-launcher
+   ~/nerd-launcher-0.33.5-linux.2-linux-x64/nerd-launcher
    ```
 
 4. (Opcional) Instale no menu de aplicativos e no comando `nerd-launcher` (só para o seu usuário, sem sudo):
 
    ```bash
-   ~/nerd-launcher-0.33.5-linux.1-linux-x64/install.sh
+   ~/nerd-launcher-0.33.5-linux.2-linux-x64/install.sh
    ```
 
 Para remover: `~/.local/opt/nerd-launcher/uninstall.sh` (seus mundos e instâncias continuam em `~/.local/share/RN Team/Nerd Launcher`).
@@ -120,8 +124,43 @@ Para remover: `~/.local/opt/nerd-launcher/uninstall.sh` (seus mundos e instânci
 2. **Nova** → "Fabric", 1.21.1, Fabric (versão mais recente) → **JOGAR**. Coloque um mod Fabric em **Abrir pasta → mods**.
 3. Conta **Microsoft** → **Entrar com Microsoft** → faça o login no navegador → volte e jogue num servidor online.
 4. **Editar** uma instância e troque a versão: a pasta (mundos) deve ir junto.
+5. **Importar de outro launcher** → clique no atalho **Modrinth App** (se você usa o Modrinth App no Ubuntu) ou em **Escolher pasta…**
+   e aponte para a pasta `Instances` do CurseForge (ex.: o disco do Windows montado em `/media/<você>/<disco>/CurseForge/Instances`)
+   → marque as instâncias → **Importar**. Depois **JOGAR** numa instância Fabric/Quilt importada.
 
 Se der erro, o quadro **Registro** mostra a mensagem. O comando de lançamento completo também aparece lá (com o token escondido).
+
+### Importar de outro launcher
+
+Botão **Importar de outro launcher** (embaixo da lista de instâncias):
+
+| De onde | Pasta que pode ser escolhida | Como o launcher reconhece |
+|---|---|---|
+| CurseForge App | a instância, a raiz (`CurseForge`, `curseforge/minecraft`) ou a pasta `Instances` | `minecraftinstance.json` (`gameVersion`, `baseModLoader`); se faltar, `manifest.json` (exportações: copia só `overrides`) |
+| Modrinth App atual | a raiz (`~/.local/share/ModrinthApp`), a pasta `profiles` ou um perfil | `app.db` (SQLite, lido só para leitura, inclusive com o app aberto) |
+| Modrinth App antigo (≤ 0.7) | `~/.config/com.modrinth.theseus` ou um perfil | `profile.json` |
+
+O CurseForge não tem app oficial para Linux, mas a pasta pode vir de um disco do Windows montado, do Wine ou de uma cópia —
+qualquer pasta serve. Os atalhos aparecem sozinhos quando o launcher encontra as pastas padrão (Modrinth App nativo/Flatpak,
+CurseForge na pasta pessoal, no Wine ou em discos montados em `/media`, `/run/media` e `/mnt`).
+
+- **Copiado:** tudo da instância, incluindo `mods`, `config`, `defaultconfigs`, `kubejs`, `scripts`, `datapacks`, `saves`, `resourcepacks`,
+  `shaderpacks`, `options.txt`, `servers.dat` e pastas de mods (mapas do JourneyMap/Xaero etc.).
+- **Fica de fora:** `logs`, `crash-reports`, `natives`, `downloads`, caches, `.mixin.out`, `session.lock` e os metadados do outro launcher.
+- **Nunca muda a origem:** os arquivos são só lidos (provado por SHA-256 nos testes).
+- **Incompatíveis** aparecem desmarcados e travados com o motivo (ex.: Forge fora da 1.20.1). **Forge 1.20.1 / NeoForge 1.21.1** podem
+  ser importados (desmarcados por padrão), mas ainda não rodam no Linux.
+- Nomes repetidos viram "Nome (2)"; pastas `Mods`/`Config` vindas do Windows viram `mods`/`config`; links simbólicos para fora da
+  pasta escolhida são ignorados e listados no Registro.
+
+Pelo terminal (útil para testar):
+
+```bash
+nerd-launcher --import "/media/$USER/Dados/CurseForge/Instances" --dry-run   # só lista
+nerd-launcher --import ~/.local/share/ModrinthApp                            # importa as que rodam no Linux
+nerd-launcher --import-worlds ~/Downloads/saves --instance <id>              # só mundos
+nerd-launcher --import-self-test                                             # 13 testes da importação, sem internet
+```
 
 ### Dependências de sistema
 
@@ -147,11 +186,13 @@ linux/
     Game/                    versões, instalador Vanilla, Java Mojang Linux, Fabric/Quilt, plano de lançamento
     Auth/                    login Microsoft (PKCE + localhost) e sessão cifrada
     Profiles/                profiles.json (mesmo formato do Windows)
+    Import/                  importação de CurseForge/Modrinth (LauncherImport), leitor SQLite gerenciado (SqliteReader),
+                             fixtures no formato real e autotestes da importação
     SelfTest.cs              autotestes (também via --self-test)
-  src/NerdLauncher.Linux/    interface Avalonia + modo texto (Program.cs)
+  src/NerdLauncher.Linux/    interface Avalonia (MainWindow, InstanceDialog, ImportWindow) + modo texto (Program.cs)
   tests/NerdLauncher.Core.Tests/  xUnit (autotestes + teste de rede opcional)
   packaging/                 build-package.sh, install.sh, uninstall.sh, .desktop
-  docker/                    build.sh, smoke-test.sh, game-launch-test.sh
+  docker/                    build.sh, smoke-test.sh, game-launch-test.sh, import-test.sh, import-prepare-test.sh
 docs/linux/                  este README e DECISOES.md
 ```
 
@@ -167,8 +208,10 @@ Testes em containers (precisa de Docker; nada roda fora deles):
 
 ```bash
 bash linux/docker/build.sh
-bash linux/docker/smoke-test.sh ubuntu:24.04 linux/artifacts/nerd-launcher-0.33.5-linux.1-linux-x64.tar.gz /tmp/nerd-smoke
-bash linux/docker/game-launch-test.sh linux/artifacts/nerd-launcher-0.33.5-linux.1-linux-x64.tar.gz /tmp/nerd-game 1.21.1 fabric
+bash linux/docker/smoke-test.sh ubuntu:24.04 linux/artifacts/nerd-launcher-0.33.5-linux.2-linux-x64.tar.gz /tmp/nerd-smoke
+bash linux/docker/game-launch-test.sh linux/artifacts/nerd-launcher-0.33.5-linux.2-linux-x64.tar.gz /tmp/nerd-game 1.21.1 fabric
+bash linux/docker/import-test.sh fedora:41 linux/artifacts/nerd-launcher-0.33.5-linux.2-linux-x64.tar.gz /tmp/nerd-import
+bash linux/docker/import-prepare-test.sh linux/artifacts/nerd-launcher-0.33.5-linux.2-linux-x64.tar.gz /tmp/nerd-import
 ```
 
 Variável `NERD_LAUNCHER_HOME=/alguma/pasta` isola dados e configuração (útil para testar sem mexer nas suas instâncias).
